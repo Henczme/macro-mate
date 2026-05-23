@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#203325" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="MacroMate" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>MacroMate</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icon.svg" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="rail" aria-label="主导航">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">M</div>
+          <div>
+            <h1>MacroMate</h1>
+            <p>饮食记录与营养计划</p>
+          </div>
+        </div>
+        <nav class="tabs" aria-label="视图切换">
+          <button class="tab active" data-view="dashboard" type="button">总览</button>
+          <button class="tab" data-view="log" type="button">记录</button>
+          <button class="tab" data-view="foods" type="button">食物库</button>
+          <button class="tab" data-view="plan" type="button">推荐</button>
+          <button class="tab" data-view="settings" type="button">设置</button>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">今日营养状态</p>
+            <h2 id="viewTitle">总览</h2>
+          </div>
+          <div class="topbar-actions">
+            <label class="date-control">
+              <span>日期</span>
+              <input id="activeDate" type="date" />
+            </label>
+            <button class="primary-button" data-jump-log type="button">记录一餐</button>
+          </div>
+        </header>
+
+        <section class="view active" id="dashboardView">
+          <div class="summary-grid">
+            <article class="summary-card kcal">
+              <span>热量</span>
+              <strong id="kcalProgress">0 / 0</strong>
+              <p id="kcalLeft">剩余 0 kcal</p>
+            </article>
+            <article class="summary-card protein">
+              <span>蛋白质</span>
+              <strong id="proteinProgress">0 / 0g</strong>
+              <p id="proteinLeft">剩余 0g</p>
+            </article>
+            <article class="summary-card carbs">
+              <span>碳水</span>
+              <strong id="carbsProgress">0 / 0g</strong>
+              <p id="carbsLeft">剩余 0g</p>
+            </article>
+            <article class="summary-card fat">
+              <span>脂肪</span>
+              <strong id="fatProgress">0 / 0g</strong>
+              <p id="fatLeft">剩余 0g</p>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="panel">
+              <div class="panel-head">
+                <h3>宏量进度</h3>
+                <select id="trainingType">
+                  <option value="rest">休息</option>
+                  <option value="legs">腿日</option>
+                  <option value="push">胸肩三头</option>
+                  <option value="pull">背二头</option>
+                  <option value="full">全身</option>
+                  <option value="cardio">有氧</option>
+                </select>
+              </div>
+              <div class="macro-bars" id="macroBars"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <h3>下一餐建议</h3>
+                <button class="icon-button" id="refreshIdeas" type="button" aria-label="刷新推荐">↻</button>
+              </div>
+              <div class="idea-list" id="ideaList"></div>
+            </section>
+            <section class="panel wide">
+              <div class="panel-head">
+                <h3>今日餐食</h3>
+                <button class="icon-button" data-jump-log type="button" aria-label="记录一餐">＋</button>
+              </div>
+              <div class="meal-list" id="mealList"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="logView">
+          <div class="log-layout">
+            <form class="panel entry-panel" id="mealForm">
+              <h3>手动记录</h3>
+              <div class="form-row">
+                <label>
+                  <span>餐次</span>
+                  <select id="mealSlot">
+                    <option value="早餐">早餐</option>
+                    <option value="午餐">午餐</option>
+                    <option value="晚餐">晚餐</option>
+                    <option value="加餐">加餐</option>
+                  </select>
+                </label>
+                <label>
+                  <span>日期</span>
+                  <input id="mealDate" type="date" />
+                </label>
+              </div>
+              <label>
+                <span>食物</span>
+                <select id="foodSelect"></select>
+              </label>
+              <div class="form-row">
+                <label>
+                  <span>重量 g</span>
+                  <input id="grams" class="numeric-input" data-numeric inputmode="decimal" type="text" placeholder="100" />
+                </label>
+                <label>
+                  <span>份数</span>
+                  <input id="servings" class="numeric-input" data-numeric inputmode="decimal" type="text" value="1" />
+                </label>
+              </div>
+              <div class="nutrition-preview" id="manualPreview"></div>
+              <button class="primary-button full-width" type="submit">保存餐食</button>
+            </form>
+
+            <section class="panel">
+              <h3>一句话识别</h3>
+              <textarea id="smartText" rows="5" placeholder="例如：两个鸡蛋，一杯牛奶，200g 鸡胸，150g 米饭"></textarea>
+              <button class="secondary-button full-width" id="parseText" type="button">识别为草稿</button>
+              <div class="draft-list" id="draftList"></div>
+            </section>
+
+            <section class="panel">
+              <h3>拍照识别</h3>
+              <input id="photoInput" type="file" accept="image/*" capture="environment" />
+              <img class="photo-preview" id="photoPreview" alt="" />
+              <button class="secondary-button full-width" id="analyzePhoto" type="button">生成 AI 草稿</button>
+              <p class="quiet">需要在设置里填入你自己的后端地址；前端不会保存 OpenAI API key。</p>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="foodsView">
+          <div class="toolbar">
+            <div>
+              <h3>食物库</h3>
+              <p>所有营养值按每 100g 记录。</p>
+            </div>
+            <input id="foodSearch" placeholder="搜索食物" />
+          </div>
+          <div class="foods-grid">
+            <form class="panel mini-form" id="foodForm">
+              <h3>添加食物</h3>
+              <label><span>名称</span><input id="foodName" required /></label>
+              <div class="form-row">
+                <label><span>热量 kcal</span><input id="foodKcal" data-numeric class="numeric-input" inputmode="decimal" type="text" /></label>
+                <label><span>蛋白 g</span><input id="foodProtein" data-numeric class="numeric-input" inputmode="decimal" type="text" /></label>
+              </div>
+              <div class="form-row">
+                <label><span>碳水 g</span><input id="foodCarbs" data-numeric class="numeric-input" inputmode="decimal" type="text" /></label>
+                <label><span>脂肪 g</span><input id="foodFat" data-numeric class="numeric-input" inputmode="decimal" type="text" /></label>
+              </div>
+              <button class="secondary-button full-width" type="submit">保存食物</button>
+            </form>
+            <div class="food-list" id="foodList"></div>
+          </div>
+        </section>
+
+        <section class="view" id="planView">
+          <div class="plan-grid">
+            <section class="panel">
+              <h3>推荐逻辑</h3>
+              <div class="strategy-list" id="strategyList"></div>
+            </section>
+            <section class="panel">
+              <h3>餐谱灵感</h3>
+              <div class="recipe-list" id="recipeList"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="settingsView">
+          <div class="settings-grid">
+            <section class="panel">
+              <h3>个人目标</h3>
+              <label><span>目标</span>
+                <select id="goalMode">
+                  <option value="cut">减脂</option>
+                  <option value="maintain">维持</option>
+                  <option value="bulk">增肌</option>
+                </select>
+              </label>
+              <label><span>体重 kg</span><input id="bodyWeight" data-numeric class="numeric-input" inputmode="decimal" type="text" /></label>
+              <label><span>每日热量 kcal</span><input id="targetKcal" data-numeric class="numeric-input" inputmode="decimal" type="text" /></label>
+              <button class="secondary-button full-width" id="saveTargets" type="button">保存目标</button>
+            </section>
+            <section class="panel">
+              <h3>宏量目标</h3>
+              <div class="form-row">
+                <label><span>蛋白 g</span><input id="targetProtein" data-numeric class="numeric-input" inputmode="decimal" type="text" /></label>
+                <label><span>碳水 g</span><input id="targetCarbs" data-numeric class="numeric-input" inputmode="decimal" type="text" /></label>
+              </div>
+              <label><span>脂肪 g</span><input id="targetFat" data-numeric class="numeric-input" inputmode="decimal" type="text" /></label>
+              <button class="secondary-button full-width" id="autoTargets" type="button">按目标自动估算</button>
+            </section>
+            <section class="panel">
+              <h3>AI 接入</h3>
+              <label><span>后端地址</span><input id="apiEndpoint" placeholder="https://你的域名/api" /></label>
+              <p class="quiet">正确架构是 PWA 调你自己的后端，后端再调用 OpenAI。这样 API key 不会暴露在手机网页里。</p>
+              <button class="secondary-button full-width" id="saveApi" type="button">保存后端地址</button>
+            </section>
+            <section class="panel">
+              <h3>数据</h3>
+              <div class="button-stack">
+                <button class="secondary-button" id="exportJson" type="button">导出 JSON</button>
+                <button class="secondary-button" id="exportCsv" type="button">导出 CSV</button>
+              </div>
+              <label class="import-label"><span>导入 JSON</span><input id="importJson" type="file" accept="application/json" /></label>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

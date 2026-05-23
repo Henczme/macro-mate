@@ -1,0 +1,19 @@
+{
+  "name": "MacroMate",
+  "short_name": "MacroMate",
+  "description": "饮食记录、宏量营养和训练日餐谱推荐",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f1e8",
+  "theme_color": "#203325",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
